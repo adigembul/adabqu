@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Sholat Modern</title>
+    <style>
+        /* Menggunakan font Inter yang modern dan bersih */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg-color: #0f172a;        /* Slate 900 */
+            --card-bg: #1e293b;         /* Slate 800 */
+            --text-main: #f8fafc;       /* Slate 50 */
+            --text-muted: #94a3b8;      /* Slate 400 */
+            --accent: #10b981;          /* Emerald 500 */
+            --accent-glow: rgba(16, 185, 129, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* --- HEADER (JAM & TANGGAL) --- */
+        .header {
+            text-align: center;
+        }
+
+        .location {
+            font-size: 1rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .clock {
+            font-size: clamp(4rem, 8vw, 6rem);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .clock span {
+            color: var(--text-muted);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 600;
+        }
+
+        .date {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* --- HERO (COUNTDOWN) --- */
+        .hero {
+            background: linear-gradient(135deg, #10b981, #059669);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            box-shadow: 0 20px 40px var(--accent-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efek bayangan dekoratif di dalam kotak hero */
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50%; right: -10%;
+            width: 300px; height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .hero-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .hero-time {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-top: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        /* --- GRID JADWAL SHOLAT --- */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem 1rem;
+            border-radius: 1.2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card-name {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+
+        .card-time {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Highlight untuk jadwal selanjutnya/saat ini */
+        .card.active {
+            border-color: var(--accent);
+            background: rgba(16, 185, 129, 0.05);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .card.active .card-time {
+            color: var(--accent);
+        }
+
+        .loading-text {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            grid-column: 1 / -1;
+        }
+
+        /* Tombol Kembali ke Superapps */
+        .btn-back {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+        .btn-back:hover { background: var(--accent); color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="btn-back">⬅ Kembali</a>
+
+    <div class="app-container">
+        
+        <div class="header">
+            <div class="location">📍 Jakarta, Indonesia</div>
+            <div class="clock" id="clock-display">00:00<span id="clock-sec">:00</span></div>
+            <div class="date" id="date-display">Memuat tanggal...</div>
+        </div>
+
+        <div class="hero">
+            <div class="hero-label" id="next-prayer-label">Menunggu Waktu Sholat</div>
+            <div class="hero-time" id="countdown-display">-00:00:00</div>
+        </div>
+
+        <div class="schedule-grid" id="schedule-grid">
+            <div class="loading-text">Mengambil data jadwal sholat...</div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- KONFIGURASI LOKASI ---
+        const config = {
+            kota: "Jakarta",
+            negara: "Indonesia",
+            metode: 20 // 20 = Kemenag RI
+        };
+
+        let jadwalData = [];
+
+        // 1. FUNGSI JAM REAL-TIME
+        function updateClock() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const s = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('clock-display').innerHTML = `${h}:${m}<span id="clock-sec">:${s}</span>`;
+            
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').innerText = now.toLocaleDateString('id-ID', options);
+
+            updateCountdown(now);
+        }
+
+        // 2. FUNGSI AMBIL DATA API ALADHAN
+        async function fetchJadwal() {
+            try {
+                const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${config.kota}&country=${config.negara}&method=${config.metode}`);
+                const data = await res.json();
+                const t = data.data.timings;
+
+                // Memilih 6 waktu utama
+                jadwalData = [
+                    { id: 'fajr', nama: 'Shubuh', waktu: t.Fajr },
+                    { id: 'sunrise', nama: 'Syuruq', waktu: t.Sunrise },
+                    { id: 'dhuhr', nama: 'Dzuhur', waktu: t.Dhuhr },
+                    { id: 'asr', nama: 'Ashar', waktu: t.Asr },
+                    { id: 'maghrib', nama: 'Maghrib', waktu: t.Maghrib },
+                    { id: 'isha', nama: 'Isya', waktu: t.Isha }
+                ];
+
+                renderGrid();
+                updateClock(); // Panggil sekali agar langsung update hitung mundur
+            } catch (err) {
+                document.getElementById('schedule-grid').innerHTML = `<div class="loading-text" style="color: #ef4444;">Gagal mengambil jadwal. Cek koneksi internet Anda.</div>`;
+            }
+        }
+
+        // 3. FUNGSI RENDER GRID
+        function renderGrid() {
+            const grid = document.getElementById('schedule-grid');
+            grid.innerHTML = '';
+
+            jadwalData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${index}`;
+                card.innerHTML = `
+                    <div class="card-name">${item.nama}</div>
+                    <div class="card-time">${item.waktu}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. FUNGSI COUNTDOWN & LOGIKA SHOLAT BERIKUTNYA
+        function updateCountdown(now) {
+            if (jadwalData.length === 0) return;
+
+            let nextPrayerIndex = -1;
+            let nextPrayerDate = new Date();
+
+            // Cari jadwal sholat yang waktunya masih di depan (belum terlewati)
+            for (let i = 0; i < jadwalData.length; i++) {
+                let [jam, menit] = jadwalData[i].waktu.split(':');
+                let waktuSholat = new Date();
+                waktuSholat.setHours(jam, menit, 0, 0);
+
+                if (now < waktuSholat) {
+                    nextPrayerIndex = i;
+                    nextPrayerDate = waktuSholat;
+                    break;
+                }
+            }
+
+            // Jika semua waktu hari ini sudah terlewati (sekarang malam setelah Isya),
+            // maka sholat berikutnya adalah Shubuh (Fajr) besok.
+            if (nextPrayerIndex === -1) {
+                nextPrayerIndex = 0; // Index 0 adalah Shubuh
+                let [jam, menit] = jadwalData[0].waktu.split(':');
+                nextPrayerDate.setHours(jam, menit, 0, 0);
+                nextPrayerDate.setDate(nextPrayerDate.getDate() + 1); // Tambah 1 hari
+            }
+
+            // Hitung selisih waktu
+            const diff = nextPrayerDate - now;
+            const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+            // Update UI
+            document.getElementById('next-prayer-label').innerText = `Menuju Waktu ${jadwalData[nextPrayerIndex].nama}`;
+            document.getElementById('countdown-display').innerText = `-${h}:${m}:${s}`;
+
+            // Update border/highlight pada grid
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            const activeCard = document.getElementById(`card-${nextPrayerIndex}`);
+            if (activeCard) activeCard.classList.add('active');
+        }
+
+        // Jalankan aplikasi
+        fetchJadwal();
+        setInterval(updateClock, 1000);
+
+    </script>
+</body>
+</html>

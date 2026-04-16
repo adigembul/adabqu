@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#00695c">
+    
+    <title>Daftar Guru Ngaji</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg: #f4f7f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent;}
+        
+        body { 
+            background-color: var(--bg); color: #333; padding: 20px; 
+            max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; min-height: 100vh;
+            background-image: linear-gradient(rgba(244, 247, 246, 0.85), rgba(244, 247, 246, 0.85)), url('latar.png'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; position: relative; z-index: 10;}
+        .back-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; }
+        .title { color: var(--primary); font-size: 1.5rem; font-weight: 800; }
+        
+        .slider-wrapper { position: relative; width: 100%; height: 65vh; border-radius: 20px; overflow: hidden; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin-bottom: 20px;}
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease-in-out; display: flex; justify-content: center; align-items: center; }
+        .slide.active { opacity: 1; z-index: 2; }
+        .slide img { width: 100%; height: 100%; object-fit: contain; } 
+        .no-data { color: #fff; font-size: 1rem; text-align: center; padding: 20px;}
+
+        .btn-settings { position: fixed; bottom: 20px; right: 20px; z-index: 1000; background: var(--primary); color: white; border: none; border-radius: 50%; width: 55px; height: 55px; font-size: 24px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .btn-settings:hover { background: var(--secondary); transform: rotate(90deg) scale(1.1); }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.8); z-index: 1001; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-content { background: #fff; padding: 30px; border-radius: 15px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .modal-content h2 { color: var(--primary); margin-bottom: 15px; text-align: center; }
+        
+        .form-group { margin-bottom: 15px; width: 100%;}
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 600; color: #555; margin-bottom: 5px; }
+        .form-group textarea { width: 100%; box-sizing: border-box; padding: 12px; border: 2px solid #ccc; border-radius: 8px; font-size: 0.95rem; outline: none; transition: 0.3s; min-height: 120px; resize: vertical; }
+        .form-group textarea:focus { border-color: var(--primary); }
+        
+        .info-text { font-size: 0.8rem; color: #888; margin-bottom: 10px; display: block;}
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { background: #e53935; color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        
+        .pin-input { 
+            width: 100% !important;
+            box-sizing: border-box !important;
+            font-size: 1.5rem !important; 
+            text-align: center; 
+            letter-spacing: 8px; 
+            font-family: monospace; 
+            font-weight: 800;
+            padding: 12px !important; 
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+        .pin-input:focus { border-color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">⬅ Kembali</a>
+        <div class="title">👨‍🏫 Daftar Guru Ngaji</div>
+    </div>
+
+    <div class="slider-wrapper" id="slider-container"></div>
+
+    <button class="btn-settings" onclick="openModal('pin-modal')">⚙️</button>
+
+    <div id="pin-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 350px;">
+            <h2>Verifikasi Keamanan</h2>
+            <div class="form-group">
+                <input type="password" id="input-pin" class="pin-input" maxlength="6" placeholder="******">
+            </div>
+            <p id="pin-error" style="color: red; font-size: 0.8rem; text-align: center; display: none;">PIN Salah!</p>
+            <div class="btn-group">
+                <button class="btn-cancel" onclick="closeModal('pin-modal')">Batal</button>
+                <button class="btn-save" onclick="verifyPin()">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Pengaturan Poster Guru</h2>
+            <div class="form-group">
+                <label>Link Gambar Poster (Pisahkan dengan koma)</label>
+                <span class="info-text">Contoh: poster1.jpg, https://link.com/gambar2.png</span>
+                <textarea id="input-data"></textarea>
+            </div>
+            <hr style="margin: 20px 0; border: 0; border-top: 1px dashed #ccc;">
+            <div class="form-group">
+                <label>Ubah PIN (6 Angka)</label>
+                <input type="password" id="input-new-pin" class="pin-input" maxlength="6" placeholder="******">
+            </div>
+            <div class="btn-group" style="justify-content: flex-end;">
+                <button class="btn-cancel" onclick="closeModal('settings-modal')">Tutup</button>
+                <button class="btn-save" onclick="saveData()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'superapp_guru_config';
+        let config = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { pin: "115533", data: "gurungaji1.jpg" };
+
+        function renderData() {
+            const container = document.getElementById('slider-container');
+            container.innerHTML = '';
+            const images = config.data.split(',').map(s => s.trim()).filter(s => s);
+            
+            if (images.length === 0) {
+                container.innerHTML = '<div class="slide active"><div class="no-data">Belum ada poster diunggah. Masuk ke pengaturan untuk menambah poster.</div></div>';
+                return;
+            }
+
+            images.forEach((src, idx) => {
+                const div = document.createElement('div');
+                div.className = `slide ${idx === 0 ? 'active' : ''}`;
+                div.innerHTML = `<img src="${src}" alt="Guru ${idx+1}">`;
+                container.appendChild(div);
+            });
+        }
+
+        function rotateSlider() {
+            const slides = document.querySelectorAll('.slide');
+            if (slides.length <= 1) return;
+            let activeIdx = Array.from(slides).findIndex(s => s.classList.contains('active'));
+            slides[activeIdx].classList.remove('active');
+            slides[(activeIdx + 1) % slides.length].classList.add('active');
+        }
+        setInterval(rotateSlider, 5000);
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function verifyPin() {
+            if (document.getElementById('input-pin').value === config.pin) {
+                closeModal('pin-modal');
+                document.getElementById('input-data').value = config.data;
+                document.getElementById('input-new-pin').value = config.pin;
+                openModal('settings-modal');
+            } else { document.getElementById('pin-error').style.display = 'block'; }
+        }
+
+        function saveData() {
+            const newPin = document.getElementById('input-new-pin').value;
+            if(newPin.length !== 6 || isNaN(newPin)) return alert("PIN harus 6 digit angka!");
+            config.pin = newPin;
+            config.data = document.getElementById('input-data').value;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+            renderData();
+            closeModal('settings-modal');
+            alert("Pengaturan berhasil disimpan!");
+        }
+
+        document.getElementById("input-pin").addEventListener("keypress", function(e) { if(e.key === "Enter") verifyPin(); });
+        renderData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#00695c">
+
+    <title>AdabQu - Superapps Muslim</title>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg-color: #f4f7f6; --text-dark: #333; --text-light: #fff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            background-color: var(--bg-color); color: var(--text-dark); 
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; 
+            background-image: linear-gradient(rgba(244, 247, 246, 0.85), rgba(244, 247, 246, 0.85)), url('latar.png'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        .hero-header { width: 100%; background: linear-gradient(135deg, var(--primary), #004d40); color: var(--text-light); padding: env(safe-area-inset-top, 40px) 20px 40px 20px; text-align: center; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; box-shadow: 0 10px 30px rgba(0, 105, 92, 0.3); position: relative; z-index: 1; margin-bottom: 20px; }
+        .hero-header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 5px; }
+        .hero-header p { font-size: 1rem; opacity: 0.9; }
+        .bismillah { font-size: 1.8rem; font-family: serif; margin-bottom: 10px; color: var(--secondary); }
+        
+        .main-content { width: 100%; max-width: 900px; padding: 0 20px; padding-bottom: env(safe-area-inset-bottom, 20px); display: flex; flex-direction: column; gap: 30px; position: relative; z-index: 2; margin-bottom: 40px; flex: 1;}
+        .menu-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; }
+        @media (min-width: 400px) { .menu-container { grid-template-columns: repeat(3, 1fr); gap: 15px; } }
+        @media (min-width: 768px) { .menu-container { grid-template-columns: repeat(4, 1fr); gap: 20px; } }
+        
+        .menu-card { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 20px 10px; text-align: center; text-decoration: none; color: var(--text-dark); box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 2px solid transparent; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+        .menu-card:hover, .menu-card:active { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0, 105, 92, 0.15); border-color: var(--secondary); }
+        .menu-icon { font-size: 2.2rem; background: linear-gradient(135deg, #f0f4f3, #e0f2f1); width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; border-radius: 50%; box-shadow: inset 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .menu-card:hover .menu-icon { transform: scale(1.1); }
+        .menu-title { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+        
+        footer { padding: 20px; text-align: center; font-size: 0.8rem; color: #777; width: 100%; margin-top: auto;}
+    </style>
+</head>
+<body>
+
+    <header class="hero-header">
+        <div class="bismillah">﷽</div>
+        <h1>AdabQu</h1>
+        <p>Ahlan Wa Sahlan, Sahabat Muslim</p>
+    </header>
+
+    <div class="main-content">
+        <div class="menu-container">
+            <a href="jamsholat.html" class="menu-card"><div class="menu-icon">🕌</div><div class="menu-title">Jadwal Sholat</div></a>
+            <a href="kiblat.html" class="menu-card"><div class="menu-icon">🧭</div><div class="menu-title">Arah Kiblat</div></a>
+            <a href="quiz.html" class="menu-card"><div class="menu-icon">📝</div><div class="menu-title">Kuis Akhlak</div></a>
+            <a href="wudhu.html" class="menu-card"><div class="menu-icon">💧</div><div class="menu-title">Panduan Wudhu</div></a>
+            <a href="doa.html" class="menu-card"><div class="menu-icon">🤲</div><div class="menu-title">Doa Harian</div></a>
+            <a href="dzikir.html" class="menu-card"><div class="menu-icon">📿</div><div class="menu-title">Tasbih Digital</div></a>
+            <a href="zakat.html" class="menu-card"><div class="menu-icon">💰</div><div class="menu-title">Kalkulator Zakat</div></a>
+            <a href="dongeng.html" class="menu-card"><div class="menu-icon">📖</div><div class="menu-title">Dongeng Anak</div></a>
+            <a href="donasi.html" class="menu-card"><div class="menu-icon">💖</div><div class="menu-title">Donasi & Infaq</div></a>
+            <a href="guru.html" class="menu-card"><div class="menu-icon">👨‍🏫</div><div class="menu-title">Guru Ngaji</div></a>
+            <a href="penceramah.html" class="menu-card"><div class="menu-icon">🎙️</div><div class="menu-title">Penceramah</div></a>
+            <a href="event.html" class="menu-card"><div class="menu-icon">📅</div><div class="menu-title">Jadwal Event</div></a>
+        </div>
+    </div>
+    
+    <footer>&copy; 2026 AdabQu Superapps Muslim. Didesain oleh Rumah Edukasi Digital.</footer>
+
+</body>
+</html>

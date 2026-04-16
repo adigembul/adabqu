@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#00695c">
+
+    <title>Tasbih Digital</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg: #f4f7f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent;}
+        
+        body { 
+            background-color: var(--bg); color: #333; height: 100vh; display: flex; flex-direction: column; overflow: hidden; 
+            
+            /* BACKGROUND LATAR.PNG DENGAN OVERLAY TERANG */
+            background-image: linear-gradient(rgba(244, 247, 246, 0.85), rgba(244, 247, 246, 0.85)), url('latar.png'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        .header { display: flex; align-items: center; gap: 15px; padding: 20px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 10;}
+        .back-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; }
+        .title { color: var(--primary); font-size: 1.5rem; font-weight: 800; }
+        
+        .counter-container { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 30px; }
+        .bacaan { font-size: 2rem; font-weight: bold; color: var(--primary); text-align: center; padding: 0 20px;}
+        
+        .tap-area { width: 250px; height: 250px; background: linear-gradient(135deg, var(--primary), #004d40); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 5rem; font-weight: 800; box-shadow: 0 15px 30px rgba(0,105,92,0.4); cursor: pointer; user-select: none; transition: transform 0.1s; border: 10px solid var(--secondary); }
+        .tap-area:active { transform: scale(0.95); }
+        
+        .controls { display: flex; gap: 20px; }
+        .btn { padding: 10px 20px; font-size: 1rem; font-weight: bold; border-radius: 10px; cursor: pointer; border: none; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-reset { background: #e53935; color: white; }
+        .btn-ganti { background: #fff; border: 2px solid var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">⬅ Kembali</a>
+        <div class="title">Tasbih Digital</div>
+    </div>
+
+    <div class="counter-container">
+        <div class="bacaan" id="teks-dzikir">Subhanallah</div>
+        <div class="tap-area" id="tap-btn" onclick="tambahHitungan()">0</div>
+        
+        <div class="controls">
+            <button class="btn btn-reset" onclick="resetHitungan()">Reset (0)</button>
+            <button class="btn btn-ganti" onclick="gantiBacaan()">Ganti Bacaan 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // --- INISIALISASI AUDIO ---
+        let audioCtx;
+
+        function initAudio() {
+            // Memulai sistem audio setelah ada interaksi klik dari user (syarat wajib dari Browser)
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // --- LOGIKA DZIKIR ---
+        let count = 0;
+        let urutan = 0;
+        const daftarDzikir = ["Subhanallah", "Alhamdulillah", "Allahu Akbar", "Astaghfirullah", "Lailahaillallah"];
+
+        function playBeep() {
+            if (!audioCtx) return;
+            
+            // Membuat sumber suara
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine'; // Tipe suara (sine)
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); // Frekuensi 800Hz (nada beep)
+            
+            // Mengatur volume agar memudar (fade out) dengan halus
+            gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.4);
+        }
+
+        function tambahHitungan() {
+            initAudio(); // Pastikan audio aktif saat user mengetuk tombol
+
+            count++;
+            document.getElementById('tap-btn').innerText = count;
+            
+            // Getaran HP standar setiap sentuhan
+            if (navigator.vibrate) navigator.vibrate(30); 
+
+            // Cek apakah angka adalah kelipatan 33
+            if (count > 0 && count % 33 === 0) {
+                // Bunyikan BEEP
+                playBeep();
+                
+                // Getaran HP panjang/dobel sebagai tanda
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100]); 
+            }
+        }
+
+        function resetHitungan() {
+            count = 0;
+            document.getElementById('tap-btn').innerText = count;
+        }
+
+        function gantiBacaan() {
+            urutan = (urutan + 1) % daftarDzikir.length;
+            document.getElementById('teks-dzikir').innerText = daftarDzikir[urutan];
+            resetHitungan();
+        }
+    </script>
+</body>
+</html>

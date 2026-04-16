@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dongeng Anak Islami</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg: #f4f7f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #333; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; }
+        .title { color: var(--primary); font-size: 1.5rem; font-weight: 800; }
+        
+        .story-card { background: white; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; }
+        .story-header { padding: 20px; background: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; color: var(--primary); border-left: 5px solid var(--secondary); transition: 0.3s; }
+        .story-header:hover { background: #fdfdfd; }
+        .story-content { padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; background: #fafafa; }
+        .story-content p { margin: 15px 0; line-height: 1.7; font-size: 0.95rem; color: #444; text-align: justify; }
+        
+        .active .story-content { max-height: 2000px; padding-bottom: 20px; }
+        .active .story-header { border-bottom: 1px solid #eee; }
+        .icon { font-size: 1.2rem; transition: 0.3s; }
+        .active .icon { transform: rotate(180deg); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">⬅ Kembali</a>
+        <div class="title">📖 Dongeng Islami</div>
+    </div>
+
+    <div class="story-card" onclick="toggleStory(this)">
+        <div class="story-header">
+            <span>🐦 Burung Hud-Hud dan Nabi Sulaiman</span>
+            <span class="icon">▼</span>
+        </div>
+        <div class="story-content">
+            <p>Nabi Sulaiman AS adalah utusan Allah yang diberikan mukjizat luar biasa. Beliau bisa berbicara dengan binatang, mengendalikan angin, dan memimpin pasukan dari kalangan manusia, jin, hingga burung.</p>
+            <p>Suatu hari, Nabi Sulaiman mengumpulkan pasukannya. Saat memeriksa pasukan burung, beliau tidak melihat burung Hud-Hud. Beliau pun bertanya, "Ke mana Hud-Hud? Jika dia tidak datang membawa alasan yang jelas, aku akan menghukumnya."</p>
+            <p>Tak lama kemudian, burung Hud-Hud datang. Dengan napas terengah-engah, ia berkata, "Wahai Nabi Sulaiman, aku baru saja terbang jauh ke negeri Saba'. Di sana, aku melihat sebuah kerajaan besar yang dipimpin oleh seorang ratu bernama Balqis. Ratu itu memiliki singgasana yang sangat megah."</p>
+            <p>Namun, burung Hud-Hud melanjutkan laporannya dengan sedih. "Sayangnya, Ratu Balqis dan rakyatnya tidak menyembah Allah. Mereka menyembah matahari."</p>
+            <p>Mendengar itu, Nabi Sulaiman tidak langsung percaya. Beliau menulis sebuah surat ajakan untuk menyembah Allah dan menyuruh Hud-Hud menjatuhkannya di istana Ratu Balqis. Berkat kecerdasan Hud-Hud, akhirnya Ratu Balqis datang menemui Nabi Sulaiman dan menyatakan keimanannya kepada Allah SWT.</p>
+            <p><strong>Pesan Moral:</strong> Kita harus selalu berkata jujur dan menyampaikan kebenaran seperti burung Hud-Hud. Selain itu, kecerdasan harus digunakan untuk mengajak kebaikan.</p>
+        </div>
+    </div>
+
+    <div class="story-card" onclick="toggleStory(this)">
+        <div class="story-header">
+            <span>🐘 Pasukan Gajah Abrahah</span>
+            <span class="icon">▼</span>
+        </div>
+        <div class="story-content">
+            <p>Pada zaman dahulu, hiduplah seorang raja yang sombong bernama Abrahah di negeri Yaman. Ia membangun sebuah gereja besar dan mewah. Abrahah ingin semua orang Arab beribadah ke gerejanya dan meninggalkan Ka'bah di Makkah.</p>
+            <p>Namun, orang-orang Arab tetap memilih pergi ke Ka'bah. Hal ini membuat Abrahah sangat marah. Ia pun menyiapkan pasukan yang sangat besar. Pasukan itu menunggangi gajah-gajah raksasa untuk menghancurkan Ka'bah.</p>
+            <p>Saat pasukan gajah mendekati kota Makkah, penduduk Makkah berlarian ke atas gunung karena takut. Pemimpin Makkah, Abdul Muthalib (kakek Nabi Muhammad SAW), berdoa kepada Allah agar menjaga rumah-Nya (Ka'bah).</p>
+            <p>Ketika Abrahah memerintahkan gajahnya untuk maju, tiba-tiba gajah terbesarnya yang bernama Mahmud duduk dan tidak mau berdiri. Setiap kali diarahkan ke Ka'bah, gajah itu menolak. Namun jika diarahkan ke tempat lain, ia mau berlari.</p>
+            <p>Tiba-tiba, langit menjadi gelap. Allah mengutus ribuan burung Ababil dari arah laut. Setiap burung membawa tiga batu kerikil panas dari neraka di paruh dan kakinya. Burung-burung itu menjatuhkan batu-batu tersebut tepat di atas pasukan Abrahah. Pasukan gajah hancur seperti daun yang dimakan ulat.</p>
+            <p><strong>Pesan Moral:</strong> Jangan pernah bersikap sombong. Allah SWT Maha Kuasa dan akan selalu menjaga agama-Nya dari orang-orang yang berniat buruk.</p>
+        </div>
+    </div>
+
+    <div class="story-card" onclick="toggleStory(this)">
+        <div class="story-header">
+            <span>🐜 Kisah Semut yang Sabar</span>
+            <span class="icon">▼</span>
+        </div>
+        <div class="story-content">
+            <p>Suatu ketika, Nabi Sulaiman AS sedang berjalan bersama pasukannya yang sangat besar. Mereka melewati sebuah lembah yang dipenuhi oleh sarang semut.</p>
+            <p>Mendengar derap langkah yang bergemuruh, seekor raja semut berteriak kepada teman-temannya, "Hai semut-semut! Masuklah ke dalam sarang-sarangmu, agar kamu tidak diinjak oleh Sulaiman dan bala tentaranya, sedangkan mereka tidak menyadarinya!"</p>
+            <p>Nabi Sulaiman yang mengerti bahasa binatang mendengar peringatan raja semut tersebut. Beliau tersenyum dan tertawa mendengar betapa pedulinya semut itu kepada kawanannya.</p>
+            <p>Nabi Sulaiman kemudian menghentikan pasukannya. Beliau berdoa dan bersyukur kepada Allah karena telah diberikan kelebihan untuk mendengar suara makhluk yang sangat kecil sekalipun. Beliau memastikan pasukannya lewat dengan hati-hati agar tidak ada satu pun semut yang terinjak.</p>
+            <p><strong>Pesan Moral:</strong> Kita harus saling peduli dan mengingatkan teman dari bahaya. Selain itu, sebesar apa pun kekuatan kita, kita harus menyayangi makhluk yang lemah seperti yang dicontohkan Nabi Sulaiman.</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleStory(element) {
+            element.classList.toggle("active");
+        }
+    </script>
+</body>
+</html>

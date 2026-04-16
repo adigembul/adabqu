@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arah Kiblat</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg: #f4f7f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #333; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh;}
+        
+        .header { width: 100%; max-width: 500px; display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; }
+        .title { color: var(--primary); font-size: 1.5rem; font-weight: 800; }
+        
+        .compass-container {
+            width: 100%; max-width: 350px;
+            background: white; border-radius: 20px; padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .compass-ring {
+            width: 250px; height: 250px;
+            border: 5px solid var(--primary);
+            border-radius: 50%;
+            position: relative;
+            margin: 30px 0;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0, 105, 92, 0.2);
+            transition: transform 0.2s ease-out; /* Putaran kompas */
+        }
+
+        .compass-ring::before {
+            content: 'U'; position: absolute; top: -25px; font-weight: 800; color: #333;
+        }
+
+        /* Jarum penunjuk Ka'bah */
+        .qibla-pointer {
+            position: absolute;
+            width: 4px; height: 130px;
+            background: linear-gradient(to top, transparent 50%, var(--secondary) 50%);
+            top: calc(50% - 65px);
+            left: calc(50% - 2px);
+            transform-origin: center;
+            transition: transform 0.2s ease-out;
+            z-index: 2;
+        }
+
+        .qibla-pointer::after {
+            content: '🕋';
+            position: absolute; top: -30px; left: -12px; font-size: 24px;
+        }
+
+        .info-text { font-size: 0.9rem; color: #666; margin-bottom: 10px; line-height: 1.5;}
+        
+        .btn-start { background: var(--secondary); color: #000; border: none; padding: 12px 25px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; margin-top: 10px; box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);}
+        .btn-start:active { transform: scale(0.95); }
+
+        .warning { font-size: 0.8rem; color: #e53935; background: #ffebee; padding: 10px; border-radius: 8px; margin-top: 15px; text-align: left;}
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">⬅ Kembali</a>
+        <div class="title">Arah Kiblat 🧭</div>
+    </div>
+
+    <div class="compass-container">
+        <p class="info-text" id="status-text">Tekan tombol di bawah untuk meminta akses Lokasi & Sensor Kompas.</p>
+        
+        <div class="compass-ring" id="compass-ring">
+            <div class="qibla-pointer" id="qibla-pointer"></div>
+        </div>
+
+        <button class="btn-start" onclick="initQibla()" id="btn-init">Aktifkan Kompas</button>
+
+        <div class="warning">
+            <strong>Catatan:</strong><br>
+            1. Posisikan HP sejajar dengan lantai.<br>
+            2. Fitur ini membutuhkan koneksi HTTPS dan Sensor GPS/Gyroscope pada HP.<br>
+            3. Jauhkan dari benda magnetis untuk akurasi tinggi.
+        </div>
+    </div>
+
+    <script>
+        // Titik Koordinat Ka'bah (Makkah)
+        const KAABA_LAT = 21.4225;
+        const KAABA_LON = 39.8262;
+
+        let qiblaBearing = 0;
+        let compassHeading = 0;
+
+        // Rumus Menghitung Arah Kiblat berdasarkan Lintang & Bujur Pengguna
+        function calculateQibla(userLat, userLon) {
+            const latK = KAABA_LAT * Math.PI / 180;
+            const lonK = KAABA_LON * Math.PI / 180;
+            const latU = userLat * Math.PI / 180;
+            const lonU = userLon * Math.PI / 180;
+
+            const y = Math.sin(lonK - lonU);
+            const x = Math.cos(latU) * Math.tan(latK) - Math.sin(latU) * Math.cos(lonK - lonU);
+            let bearing = Math.atan2(y, x) * 180 / Math.PI;
+
+            return (bearing + 360) % 360; // Konversi ke 0-360 derajat
+        }
+
+        function initQibla() {
+            document.getElementById('status-text').innerText = "Mencari lokasi Anda...";
+            document.getElementById('btn-init').style.display = "none";
+
+            // 1. Minta akses GPS
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLat = position.coords.latitude;
+                        const userLon = position.coords.longitude;
+                        
+                        qiblaBearing = calculateQibla(userLat, userLon);
+                        document.getElementById('status-text').innerHTML = `Lokasi ditemukan.<br>Arah Kiblat: <b>${qiblaBearing.toFixed(1)}°</b> dari Utara.`;
+
+                        // 2. Minta akses Kompas HP (DeviceOrientation)
+                        requestCompassPermission();
+                    },
+                    (error) => {
+                        alert("Gagal mendapatkan lokasi. Pastikan GPS HP Anda aktif.");
+                        document.getElementById('btn-init').style.display = "block";
+                        document.getElementById('status-text').innerText = "Akses lokasi ditolak.";
+                    }
+                );
+            } else {
+                alert("Browser Anda tidak mendukung Geolocation.");
+            }
+        }
+
+        function requestCompassPermission() {
+            // Untuk iOS 13+ yang butuh request permission manual
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') {
+                            window.addEventListener('deviceorientation', handleOrientation);
+                        } else {
+                            alert("Akses sensor kompas ditolak.");
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                // Untuk Android / Browser non-iOS13
+                window.addEventListener('deviceorientationabsolute', handleOrientation); // Android khusus absolute
+                window.addEventListener('deviceorientation', handleOrientation);
+            }
+        }
+
+        function handleOrientation(event) {
+            let heading = 0;
+            
+            // Mendapatkan arah utara berdasarkan platform
+            if (event.webkitCompassHeading) {
+                // iOS
+                heading = event.webkitCompassHeading;
+            } else if (event.absolute && event.alpha !== null) {
+                // Android Chrome dengan absolute
+                heading = 360 - event.alpha; 
+            } else {
+                return; // Sensor tidak memadai
+            }
+
+            compassHeading = heading;
+
+            // Logika Visual:
+            // Putar cincin kompas berlawanan dengan arah putaran HP (agar 'U' selalu mengarah ke Utara sungguhan)
+            const compassRing = document.getElementById('compass-ring');
+            compassRing.style.transform = `rotate(${-compassHeading}deg)`;
+
+            // Jarum kiblat tetap diam di ring (relatif), namun posisinya kita set pada derajat Kiblat
+            const qiblaPointer = document.getElementById('qibla-pointer');
+            qiblaPointer.style.transform = `rotate(${qiblaBearing}deg)`;
+        }
+    </script>
+</body>
+</html>

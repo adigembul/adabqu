@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Zakat</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        :root { --primary: #00695c; --secondary: #d4af37; --bg: #f4f7f6; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #333; padding: 20px; }
+        .header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .back-btn { background: var(--primary); color: white; text-decoration: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; }
+        .title { color: var(--primary); font-size: 1.5rem; font-weight: 800; }
+        
+        .calc-box { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+        .info-text { font-size: 0.9rem; color: #666; margin-bottom: 20px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--primary); }
+        .input-wrapper { display: flex; align-items: center; border: 2px solid #ccc; border-radius: 10px; overflow: hidden; }
+        .input-prefix { background: #eee; padding: 15px; font-weight: bold; color: #555; }
+        .input-wrapper input { flex: 1; border: none; padding: 15px; font-size: 1.1rem; outline: none; }
+        .input-wrapper input:focus { background: #fdfdfd; }
+        
+        .btn-hitung { width: 100%; background: var(--secondary); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-hitung:hover { background: #b8972e; }
+        
+        .result-box { margin-top: 25px; padding: 20px; background: #e0f2f1; border-radius: 10px; text-align: center; display: none; border: 2px dashed var(--primary); }
+        .result-label { font-size: 1rem; color: var(--primary); font-weight: bold; }
+        .result-value { font-size: 2rem; color: #004d40; font-weight: 800; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="back-btn">⬅ Kembali</a>
+        <div class="title">Kalkulator Zakat</div>
+    </div>
+
+    <div class="calc-box">
+        <p class="info-text">Gunakan kalkulator ini untuk menghitung Zakat Maal (harta, tabungan, atau penghasilan) dengan nisab 2.5%.</p>
+        
+        <div class="form-group">
+            <label>Total Harta / Penghasilan (Selama 1 Tahun)</label>
+            <div class="input-wrapper">
+                <span class="input-prefix">Rp</span>
+                <input type="number" id="input-harta" placeholder="Contoh: 50000000" min="0">
+            </div>
+        </div>
+
+        <button class="btn-hitung" onclick="hitungZakat()">Hitung Zakat (2.5%)</button>
+
+        <div class="result-box" id="result-box">
+            <div class="result-label">Wajib Zakat Anda:</div>
+            <div class="result-value" id="zakat-value">Rp 0</div>
+            <p style="font-size: 0.8rem; color:#666; margin-top: 10px;">*Jika total harta Anda telah mencapai Nisab (batas minimal zakat setara 85 gram emas).</p>
+        </div>
+    </div>
+
+    <script>
+        function hitungZakat() {
+            const hartaInput = document.getElementById('input-harta').value;
+            const harta = parseFloat(hartaInput);
+            
+            if (isNaN(harta) || harta <= 0) {
+                alert("Mohon masukkan nominal harta yang valid.");
+                return;
+            }
+
+            const zakat = harta * 0.025; // 2.5%
+            
+            // Format ke Rupiah
+            const formatter = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            });
+
+            document.getElementById('zakat-value').innerText = formatter.format(zakat);
+            document.getElementById('result-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
